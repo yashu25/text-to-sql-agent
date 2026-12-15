@@ -46,3 +46,26 @@ pre {
   white-space: pre-wrap;
 }
 
+
+.error {
+  border-left: 4px solid #f87171;
+}
+
+.muted {
+  color: #94a3b8;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid #1e293b;
+}
+
+th {
+  color: #38bdf8;
+}
