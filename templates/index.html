@@ -9,23 +9,28 @@
     <h1>Text-to-SQL Decision Agent</h1>
     <p class="subtitle">Ask business questions. Get instant SQL answers.</p>
     <form method="post" enctype="multipart/form-data">
-  <input type="file" name="excel" accept=".xlsx" required>
-  <button>Upload Excel</button>
-</form>
-
+      <input type="file" name="excel" accept=".xlsx" required>
+      <button>Upload Excel</button>
+    </form>
 
     <form method="post">
       <input name="question" placeholder="e.g. Total revenue in 2025 by region" required>
       <button>Generate</button>
     </form>
 
-    {% if schema %}
-    <div class="card">
-    <h3>Detected Schema</h3>
-    <pre>{{ schema }}</pre>
+    {% if error %}
+    <div class="card error">
+      <h3>Something went wrong</h3>
+      <p>{{ error }}</p>
     </div>
     {% endif %}
 
+    {% if schema %}
+    <div class="card">
+      <h3>Detected Schema</h3>
+      <pre>{{ schema }}</pre>
+    </div>
+    {% endif %}
 
     {% if sql %}
       <div class="card">
@@ -34,21 +39,38 @@
       </div>
     {% endif %}
 
-    {% if explanation %}
+    {% if attempts %}
     <div class="card">
-    <h3>SQL Explanation</h3>
-    <p>{{ explanation }}</p>
+      <h3>{% if rows is not none %}Self-corrected after {{ attempts|length }} failed attempt{{ 's' if attempts|length != 1 }}{% else %}Failed attempts{% endif %}</h3>
+      {% for a in attempts %}
+        <pre>{{ a.sql }}</pre>
+        <p class="muted">Error: {{ a.error }}</p>
+      {% endfor %}
     </div>
     {% endif %}
 
+    {% if explanation %}
+    <div class="card">
+      <h3>SQL Explanation</h3>
+      <p>{{ explanation }}</p>
+    </div>
+    {% endif %}
 
-    {% if result %}
+    {% if rows is not none %}
       <div class="card">
         <h3>Query Result</h3>
-        <pre>{{ result }}</pre>
+        {% if rows %}
+        <table>
+          <tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr>
+          {% for row in rows %}
+          <tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </table>
+        {% else %}
+        <p class="muted">The query ran but returned no rows.</p>
+        {% endif %}
       </div>
     {% endif %}
   </div>
 </body>
 </html>
-
